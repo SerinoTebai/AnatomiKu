@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnatomiKu - Media Pembelajaran Organ Tubuh Manusia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="text-slate-800 min-h-screen flex flex-col bg-slate-50">
+    <!-- Header & Progress Bar -->
+    <header
+      class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center font-extrabold text-xl shadow-md"
+          >
+            🫀
+          </div>
+          <div>
+            <h1
+              class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight"
+            >
+              AnatomiKu
+            </h1>
+            <p class="text-xs text-slate-500">
+              Ensiklopedia & Kuis Organ Tubuh Manusia
+            </p>
+          </div>
+        </div>
+
+        <!-- Indikator Progres Belajar -->
+        <div
+          class="flex items-center gap-3 sm:gap-5 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm"
+        >
+          <div
+            class="flex items-center gap-1.5"
+            title="Organ yang sudah dipelajari"
+          >
+            <span>📖</span>
+            <span class="font-semibold text-slate-700"
+              >Dipahami:
+              <b id="stat-explored" class="text-teal-600">1/10</b></span
+            >
+          </div>
+          <div class="h-4 w-px bg-slate-300"></div>
+          <div class="flex items-center gap-1.5" title="Kartu hafalan dikuasai">
+            <span>🗂️</span>
+            <span class="font-semibold text-slate-700"
+              >Hafal:
+              <b id="stat-mastered" class="text-indigo-600">0/10</b></span
+            >
+          </div>
+          <div class="h-4 w-px bg-slate-300"></div>
+          <div class="flex items-center gap-1.5" title="Skor kuis terbaik">
+            <span>🏆</span>
+            <span class="font-semibold text-slate-700"
+              >Skor: <b id="stat-quiz" class="text-amber-600">-</b></span
+            >
+          </div>
+          <button
+            id="btn-sound"
+            onclick="toggleSound()"
+            class="ml-1 p-1.5 rounded-lg hover:bg-slate-200 text-slate-600 transition"
+            title="Suara Efek"
+          >
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Mode Pembelajaran -->
+      <nav class="bg-slate-50/80 border-t border-slate-100">
+        <div
+          class="max-w-7xl mx-auto px-4 flex overflow-x-auto no-scrollbar gap-2 py-2"
+        >
+          <button
+            onclick="switchMode('explore')"
+            id="tab-explore"
+            class="nav-tab active px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-teal-600 text-white shadow-sm"
+          >
+            <span>🔍</span> 1. Eksplorasi Organ
+          </button>
+          <button
+            onclick="switchMode('flashcard')"
+            id="tab-flashcard"
+            class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-200/70"
+          >
+            <span>🗂️</span> 2. Kartu Hafalan (10)
+          </button>
+          <button
+            onclick="switchMode('minigame')"
+            id="tab-minigame"
+            class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-200/70"
+          >
+            <span>🎯</span> 3. Tebak Lokasi Organ
+          </button>
+          <button
+            onclick="switchMode('quiz')"
+            id="tab-quiz"
+            class="nav-tab px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 hover:bg-slate-200/70"
+          >
+            <span>📝</span> 4. Kuis Pengetahuan Umum
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <!-- ==================== MODE 1: EKSPLORASI INTERAKTIF ==================== -->
+      <section id="mode-explore" class="mode-section">
+        <div
+          class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-3 justify-between items-center"
+        >
+          <div
+            class="flex flex-wrap gap-1.5 w-full md:w-auto"
+            id="system-filters"
+          >
+            <button
+              onclick="filterSystem('all')"
+              data-sys="all"
+              class="sys-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white transition"
+            >
+              Semua (10)
+            </button>
+            <button
+              onclick="filterSystem('Saraf')"
+              data-sys="Saraf"
+              class="sys-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              Sistem Saraf
+            </button>
+            <button
+              onclick="filterSystem('Peredaran Darah')"
+              data-sys="Peredaran Darah"
+              class="sys-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              Peredaran Darah
+            </button>
+            <button
+              onclick="filterSystem('Pernapasan')"
+              data-sys="Pernapasan"
+              class="sys-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              Pernapasan
+            </button>
+            <button
+              onclick="filterSystem('Pencernaan')"
+              data-sys="Pencernaan"
+              class="sys-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              Pencernaan
+            </button>
+            <button
+              onclick="filterSystem('Ekskresi')"
+              data-sys="Ekskresi"
+              class="sys-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+            >
+              Ekskresi
+            </button>
+          </div>
+          <div class="relative w-full md:w-64">
+            <input
+              type="text"
+              id="search-organ"
+              oninput="handleSearch(this.value)"
+              placeholder="Cari nama atau fungsi organ..."
+              class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+            />
+            <span class="absolute left-3 top-2 text-slate-400 text-sm">🔎</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Kolom Kiri: Gambar SVG Tubuh -->
+          <div
+            class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col items-center"
+          >
+            <div class="w-full flex justify-between items-center mb-2">
+              <span
+                class="text-xs font-bold uppercase tracking-wider text-teal-600 bg-teal-50 px-2.5 py-1 rounded-md"
+                >Klik Organ Pada Gambar</span
+              >
+              <span
+                id="explore-badge"
+                class="text-xs font-semibold text-slate-400"
+                >10 Organ Utama</span
+              >
+            </div>
+
+            <!-- Container untuk memuat file assets/tubuh.svg -->
+            <div
+              id="svg-explore-container"
+              class="relative w-full max-w-[320px] select-none my-2 flex justify-center"
+            >
+              <p class="text-xs text-slate-400 py-10">
+                Memuat ilustrasi tubuh...
+              </p>
+            </div>
+
+            <!-- Daftar Tombol Cepat Organ -->
+            <div
+              id="organ-quick-list"
+              class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5 mt-3 pt-3 border-t border-slate-100"
+            ></div>
+          </div>
+
+          <!-- Kolom Kanan: Panel Detail Materi Organ -->
+          <div
+            class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8"
+            id="organ-detail-panel"
+          ></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODE 2: KARTU HAFALAN (FLASHCARDS) ==================== -->
+      <section id="mode-flashcard" class="mode-section hidden">
+        <div class="max-w-2xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">
+                Kartu Hafalan Organ Tubuh
+              </h2>
+              <p class="text-sm text-slate-500">
+                Klik kartu untuk membalik dan melihat fungsi serta fakta
+                pentingnya.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="shuffleFlashcards()"
+                class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+              >
+                🔀 Acak Kartu
+              </button>
+              <span
+                id="fc-counter"
+                class="px-3 py-1.5 text-xs font-bold bg-indigo-50 text-indigo-700 rounded-lg"
+                >1 / 10</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer mb-6"
+            onclick="flipCard()"
+          >
+            <div
+              id="flashcard-inner"
+              class="flashcard-inner relative w-full h-full rounded-3xl shadow-lg border border-slate-200"
+            >
+              <div
+                class="flashcard-front absolute inset-0 bg-gradient-to-br from-white to-slate-50 rounded-3xl p-8 flex flex-col items-center justify-center text-center"
+              >
+                <span
+                  id="fc-system-badge"
+                  class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 mb-4"
+                  >Sistem Saraf</span
+                >
+                <div id="fc-icon" class="text-7xl mb-4">🧠</div>
+                <h3
+                  id="fc-title"
+                  class="text-3xl font-extrabold text-slate-900 mb-2"
+                >
+                  Otak
+                </h3>
+                <p class="text-xs text-slate-400 mt-4 flex items-center gap-1">
+                  👆 Klik kartu untuk melihat jawaban
+                </p>
+              </div>
+              <div
+                class="flashcard-back absolute inset-0 bg-gradient-to-br from-indigo-600 to-blue-700 text-white rounded-3xl p-8 flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    class="flex justify-between items-center border-b border-white/20 pb-3 mb-4"
+                  >
+                    <span id="fc-back-title" class="font-bold text-lg"
+                      >Otak</span
+                    >
+                    <span class="text-xs bg-white/20 px-2.5 py-1 rounded-md"
+                      >Fungsi Utama</span
+                    >
+                  </div>
+                  <p
+                    id="fc-function"
+                    class="text-base sm:text-lg leading-relaxed font-medium mb-4"
+                  ></p>
+                  <div class="bg-white/10 p-3.5 rounded-xl text-sm">
+                    <span class="font-bold text-amber-300"
+                      >💡 Fakta Singkat:</span
+                    >
+                    <span id="fc-fact"></span>
+                  </div>
+                </div>
+                <p class="text-xs text-center text-indigo-200">
+                  Klik lagi untuk kembali ke sisi depan
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button
+              onclick="prevCard()"
+              class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 font-semibold text-sm hover:bg-slate-50 transition"
+            >
+              ⬅️ Sebelumnya
+            </button>
+            <button
+              id="btn-mark-mastered"
+              onclick="toggleMastered()"
+              class="px-5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-sm hover:bg-emerald-100 transition"
+            >
+              ✅ Tandai Sudah Hafal
+            </button>
+            <button
+              onclick="nextCard()"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition shadow-sm"
+            >
+              Selanjutnya ➡️
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODE 3: MINI-GAME TEBAK LOKASI ORGAN ==================== -->
+      <section id="mode-minigame" class="mode-section hidden">
+        <div
+          class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6"
+        >
+          <div
+            class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6"
+          >
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">
+                🎯 Tantangan Tebak Lokasi Organ
+              </h2>
+              <p class="text-sm text-slate-500">
+                Klik posisi organ yang diminta pada gambar tubuh secepat
+                mungkin!
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div
+                class="bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-xl text-center"
+              >
+                <div class="text-[10px] uppercase font-bold text-amber-700">
+                  Waktu
+                </div>
+                <div
+                  id="mg-timer"
+                  class="text-lg font-extrabold text-amber-600"
+                >
+                  45d
+                </div>
+              </div>
+              <div
+                class="bg-teal-50 border border-teal-200 px-3.5 py-1.5 rounded-xl text-center"
+              >
+                <div class="text-[10px] uppercase font-bold text-teal-700">
+                  Skor
+                </div>
+                <div id="mg-score" class="text-lg font-extrabold text-teal-600">
+                  0 / 10
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-6 flex flex-col items-center">
+              <div
+                id="mg-target-box"
+                class="w-full bg-slate-900 text-white p-4 rounded-2xl text-center mb-4 shadow-md"
+              >
+                <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">
+                  Temukan & Klik Organ:
+                </p>
+                <div
+                  id="mg-target-name"
+                  class="text-2xl font-extrabold text-amber-400"
+                >
+                  Tekan Mulai
+                </div>
+                <p id="mg-target-hint" class="text-xs text-slate-300 mt-1">
+                  Uji ketepatanmu mengenali letak 10 organ manusia
+                </p>
+              </div>
+              <button
+                id="btn-start-mg"
+                onclick="startMiniGame()"
+                class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-md transition"
+              >
+                🚀 Mulai Tantangan
+              </button>
+              <div
+                id="mg-feedback"
+                class="mt-3 text-sm font-bold h-6 text-center"
+              ></div>
+            </div>
+
+            <div
+              class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl p-4 border border-slate-200"
+            >
+              <!-- Container salinan SVG untuk mini-game -->
+              <div id="mg-svg-container" class="w-full max-w-[260px]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODE 4: KUIS PENGETAHUAN UMUM ==================== -->
+      <section id="mode-quiz" class="mode-section hidden">
+        <div class="max-w-3xl mx-auto">
+          <div
+            id="quiz-start-screen"
+            class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center"
+          >
+            <div
+              class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4"
+            >
+              📝
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">
+              Kuis Anatomi Organ Tubuh (Umum)
+            </h2>
+            <p
+              class="text-slate-600 max-w-lg mx-auto mb-6 text-sm sm:text-base"
+            >
+              Uji pemahamanmu melalui 10 soal pilihan ganda seputar fungsi, cara
+              kerja, dan kesehatan organ tubuh manusia. Cocok untuk semua
+              kalangan!
+            </p>
+            <div class="flex items-center justify-center gap-3 mb-6">
+              <label
+                class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer bg-slate-50 px-4 py-2 rounded-xl border border-slate-200"
+              >
+                <input
+                  type="checkbox"
+                  id="quiz-timer-toggle"
+                  checked
+                  class="rounded text-teal-600 focus:ring-teal-500"
+                />
+                <span>Aktifkan Pengatur Waktu (20 detik/soal)</span>
+              </label>
+            </div>
+            <button
+              onclick="startQuiz()"
+              class="px-8 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-base shadow-md transition"
+            >
+              Mulai Kuis Sekarang
+            </button>
+          </div>
+
+          <div
+            id="quiz-active-screen"
+            class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8"
+          >
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <span
+                id="quiz-progress-text"
+                class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-3 py-1 rounded-lg"
+                >Soal 1 dari 10</span
+              >
+              <div
+                id="quiz-timer-badge"
+                class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200"
+              >
+                ⏱️ <span id="quiz-time-left">20</span>d
+              </div>
+            </div>
+            <div
+              class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-6"
+            >
+              <div
+                id="quiz-progress-bar"
+                class="bg-teal-500 h-full transition-all duration-300"
+                style="width: 10%"
+              ></div>
+            </div>
+
+            <h3
+              id="quiz-question"
+              class="text-lg sm:text-xl font-bold text-slate-900 mb-6 leading-snug"
+            ></h3>
+            <div id="quiz-options" class="space-y-3 mb-6"></div>
+
+            <div
+              id="quiz-explanation"
+              class="hidden p-4 rounded-2xl bg-blue-50 border border-blue-200 text-sm text-blue-900 mb-6"
+            >
+              <p class="font-bold mb-1">💡 Pembahasan:</p>
+              <p id="quiz-explanation-text"></p>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                id="btn-next-question"
+                onclick="nextQuestion()"
+                class="hidden px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition"
+              >
+                Soal Selanjutnya ➡️
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="quiz-result-screen"
+            class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center"
+          >
+            <div id="result-emoji" class="text-6xl mb-3">🏆</div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-1">
+              Kuis Selesai!
+            </h2>
+            <p id="result-subtitle" class="text-slate-500 text-sm mb-6">
+              Berikut adalah hasil evaluasi belajarmu:
+            </p>
+            <div
+              class="inline-block bg-slate-50 border border-slate-200 rounded-2xl px-8 py-5 mb-6"
+            >
+              <div
+                class="text-xs uppercase font-bold text-slate-400 tracking-wider"
+              >
+                Skor Akhir
+              </div>
+              <div
+                id="result-score"
+                class="text-5xl font-extrabold text-teal-600 my-1"
+              >
+                80
+              </div>
+              <div
+                id="result-detail"
+                class="text-xs font-semibold text-slate-600"
+              >
+                8 Benar dari 10 Soal
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button
+                onclick="startQuiz()"
+                class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition"
+              >
+                🔄 Ulangi Kuis
+              </button>
+              <button
+                onclick="switchMode('explore')"
+                class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition"
+              >
+                📖 Pelajari Materi Lagi
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer
+      class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto"
+    >
+      AnatomiKu • &copy; 2026 Dikembangkan oleh Serino Tebai.
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
